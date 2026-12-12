@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider login · Tripora</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="nav"></div>
+<div class="auth-wrap">
+  <div class="auth-side"><h2>Tripora for Providers ✈</h2><p>Publish, edit and manage your travel campaigns in one place and reach travelers who are comparing offers right now.</p></div>
+  <div class="auth-form"><div class="auth-card">
+    <h1 id="pt">Provider log in</h1><p>For travel companies only</p>
+    <form id="lf" onsubmit="return doLogin(event)">
+      <div class="field"><label>Select your company</label><select id="demo" onchange="fill(this.value)"><option value="">Choose your company…</option></select></div>
+      <div class="field"><label>Business email</label><input id="l-email" type="email" required></div>
+      <div class="field"><label>Password</label><input id="l-pass" type="password" required></div>
+      <button class="btn btn-dark btn-block">Log in to portal</button>
+    </form>
+    <form id="rf" style="display:none" onsubmit="return doReg(event)">
+      <div class="field"><label>Company name</label><input id="r-co" required placeholder="e.g. Seef Travel"></div>
+      <div class="field"><label>Contact name</label><input id="r-name" required></div>
+      <div class="field"><label>Business email</label><input id="r-email" type="email" required></div>
+      <div class="field"><label>Password</label><input id="r-pass" type="password" minlength="6" required placeholder="Min. 6 characters"></div>
+      <button class="btn btn-teal btn-block">Register company</button>
+    </form>
+    <div class="auth-swap"><a href="#" id="sw" onclick="swap();return false">New company? Register</a> · <a href="#" onclick="location.href=TRAVELER_SITE+'login.html';return false">Traveler login</a></div>
+  </div></div>
+</div>
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+renderNav();renderFooter();
+PROVIDERS.forEach(p=>demo.insertAdjacentHTML('beforeend',`<option value="${p.email}">${p.company}</option>`));
+function fill(v){document.getElementById('l-email').value=v;document.getElementById('l-pass').value=v?'demo123':''}
+let reg=false;function swap(){reg=!reg;lf.style.display=reg?'none':'block';rf.style.display=reg?'block':'none';pt.textContent=reg?'Register your company':'Provider log in';sw.textContent=reg?'Have an account? Log in':'New company? Register'}
+if(new URLSearchParams(location.search).get('reg'))swap();
+function go(u){store.set(SESSION_KEY,u);toast('Welcome, '+u.company);setTimeout(()=>location.href='portal.html',600)}
+function doLogin(e){e.preventDefault();const em=document.getElementById('l-email').value.trim().toLowerCase(),f=allUsers().find(u=>u.email.toLowerCase()===em&&u.pass===document.getElementById('l-pass').value);
+if(!f)toast('Invalid email or password');else if(f.type!=='provider')toast('This is a traveler account. Please use the traveler site.');else go(f);return false}
+function doReg(e){e.preventDefault();const em=document.getElementById('r-email').value.trim().toLowerCase();if(allUsers().some(u=>u.email.toLowerCase()===em)){toast('Email already registered');return false}
+const u={name:document.getElementById('r-name').value.trim(),company:document.getElementById('r-co').value.trim(),email:em,pass:document.getElementById('r-pass').value,type:'provider'};const us=store.get('users',[]);us.push(u);store.set('users',us);go(u);return false}
+</script></body></html>

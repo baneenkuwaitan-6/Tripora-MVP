@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider portal · Tripora</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="nav"></div>
+<div class="dash-wrap" id="dash"><aside class="sidebar" id="side"></aside><main id="main"></main></div>
+<div id="footer"></div><script src="js/data.js"></script>
+<script>
+renderNav();renderFooter();
+const u=currentUser();let tab='dash',editId=null;const side_=document.getElementById('side');
+if(!u||u.type!=='provider'){dash.innerHTML=`<div class="empty" style="grid-column:1/-1;padding:80px 20px;text-align:center"><h2 style="color:var(--navy)">Provider portal</h2><p style="color:var(--muted);margin:10px 0 20px">Please log in with a provider account.</p><a class="btn btn-dark" href="login.html">Provider log in</a></div>`}else render();
+function mine(){return getCampaigns().filter(c=>c.provider===u.company)}
+function bks(){return store.get('bookings',[]).map((b,i)=>({...b,i,c:getCampaign(b.campaignId)})).filter(b=>b.c&&b.c.provider===u.company)}
+function nav(t,id){tab=t;editId=id??null;render()}
+function render(){
+ const L=[['dash','📊 Dashboard'],['camp','🧳 My campaigns'],['book','🗓 Bookings'],['form','➕ Add campaign']];
+ side_.innerHTML=`<div class="s-user"><span class="avatar" style="width:36px;height:36px;border-radius:10px;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font-weight:700">${esc(u.company[0])}</span><b style="margin-top:6px">${esc(u.company)}</b><span>Travel Provider</span></div>`+L.map(l=>`<button class="s-link ${tab===l[0]?'active':''}" onclick="nav('${l[0]}')">${l[1]}</button>`).join('')+`<button class="s-link" onclick="logout()">⏻ Log out</button>`;
+ const m=document.getElementById('main'),cs=mine(),bs=bks();
+ if(tab==='dash'){const rev=bs.filter(b=>b.status==='Confirmed').reduce((s,b)=>s+b.c.price,0);
+  m.innerHTML=`<h1 style="font-size:1.4rem;color:var(--navy);margin-bottom:18px">Welcome back, ${esc(u.company)} 👋</h1><div class="stat-grid">
+  <div class="stat"><div class="lbl">Active campaigns</div><div class="val">${cs.length}</div></div><div class="stat"><div class="lbl">Booking requests</div><div class="val">${bs.length}</div></div>
+  <div class="stat"><div class="lbl">Confirmed</div><div class="val">${bs.filter(b=>b.status==='Confirmed').length}</div></div><div class="stat"><div class="lbl">Confirmed revenue</div><div class="val">BHD ${rev}</div></div></div>
+  <div class="panel"><h3>Latest requests</h3>${tbl(bs.slice(-5).reverse())}</div>`}
+ if(tab==='camp')m.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h1 style="font-size:1.4rem;color:var(--navy)">My campaigns</h1><button class="btn btn-teal" onclick="nav('form')">➕ Add campaign</button></div><div class="panel"><table class="data"><tr><th>Campaign</th><th>Destination</th><th>Price</th><th>Days</th><th>Actions</th></tr>${cs.map(c=>`<tr><td><img src="${c.img}">${esc(c.name)}</td><td>${c.dest}</td><td>BHD ${c.price}</td><td>${c.days}</td><td><button class="btn btn-ghost btn-sm" onclick="nav('form',${c.id})">✏️ Edit</button> <button class="btn btn-ghost btn-sm" onclick="del(${c.id})">🗑 Delete</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted)">No campaigns yet. Add your first one.</td></tr>'}</table></div>`;
+ if(tab==='book')m.innerHTML=`<h1 style="font-size:1.4rem;color:var(--navy);margin-bottom:18px">Bookings</h1><div class="panel">${tbl(bs.slice().reverse(),1)}</div>`;
+ if(tab==='form'){const c=editId?getCampaign(editId):{name:'',dest:'Turkey',price:'',days:5,stars:4,incl:['Flight','Hotel'],desc:'',img:''};
+  m.innerHTML=`<h1 style="font-size:1.4rem;color:var(--navy);margin-bottom:18px">${editId?'Edit':'Add'} campaign</h1><div class="panel"><form class="form-grid" onsubmit="return save(event)">
+  <div class="field full"><label>Campaign name</label><input id="n-name" required value="${esc(c.name)}"></div>
+  <div class="field"><label>Destination</label><select id="n-dest">${Object.keys(DEST).map(d=>`<option ${d===c.dest?'selected':''}>${d}</option>`).join('')}</select></div>
+  <div class="field"><label>Price (BHD)</label><input id="n-price" type="number" min="50" required value="${c.price}"></div>
+  <div class="field"><label>Days</label><input id="n-days" type="number" min="1" max="30" required value="${c.days}"></div>
+  <div class="field"><label>Hotel stars</label><select id="n-stars">${[3,4,5].map(s=>`<option ${s==c.stars?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="field full"><label>Includes</label><div style="display:flex;gap:14px;flex-wrap:wrap">${['Flight','Hotel','Breakfast','Transfer','Tours'].map(i=>`<label class="f-check"><input type="checkbox" class="n-inc" value="${i}" ${c.incl.includes(i)?'checked':''}> ${i}</label>`).join('')}</div></div>
+  <div class="field full"><label>Image URL (optional)</label><input id="n-img" value="${esc(DEST[c.dest]&&c.img===DEST[c.dest].img?'':c.img)}" placeholder="Leave empty to use the destination photo"></div>
+  <div class="field full"><label>Description</label><textarea id="n-desc" rows="3">${esc(c.desc)}</textarea></div>
+  <div class="full"><button class="btn btn-teal">${editId?'Save changes':'Publish campaign'}</button> <button type="button" class="btn btn-ghost" onclick="nav('camp')">Cancel</button></div></form></div>`}
+}
+function tbl(bs,act){return `<table class="data"><tr><th>Customer</th><th>Campaign</th><th>Date</th><th>Status</th>${act?'<th></th>':''}</tr>${bs.map(b=>`<tr><td>${esc(b.customer)}</td><td>${esc(b.c.name)}</td><td>${b.date}</td><td><span class="status ${b.status==='Confirmed'?'active':'pending'}" ${b.status==='Declined'?'style="background:#fee2e2;color:#b91c1c"':''}>${b.status}</span></td>${act?`<td><button class="btn btn-ghost btn-sm" onclick="setS(${b.i},'Confirmed')">Confirm</button> <button class="btn btn-ghost btn-sm" onclick="setS(${b.i},'Declined')">Decline</button></td>`:''}</tr>`).join('')||`<tr><td colspan="5" style="color:var(--muted)">No bookings yet.</td></tr>`}</table>`}
+function setS(i,s){const b=store.get('bookings',[]);b[i].status=s;b[i].unseen=true;store.set('bookings',b);toast('Traveler notified: '+s);render()}
+function del(id){if(!confirm('Delete this campaign? Travelers will no longer see it.'))return;
+ const ex=store.get('campaigns',[]);if(ex.some(c=>c.id===id))store.set('campaigns',ex.filter(c=>c.id!==id));else store.set('deleted',store.get('deleted',[]).concat(id));toast('Campaign deleted');render()}
+function save(e){e.preventDefault();const g=i=>document.getElementById(i).value,d=g('n-dest'),days=+g('n-days'),inc=[...document.querySelectorAll('.n-inc:checked')].map(i=>i.value),img=g('n-img').trim()||DEST[d].img,price=+g('n-price');
+ const f={name:g('n-name').trim(),dest:d,price,old:Math.round(price*1.2),days,nights:days-1,stars:+g('n-stars'),incl:inc.length?inc:['Hotel'],img,gallery:[img],desc:g('n-desc')||`New campaign by ${u.company}.`,highlights:(inc.length?inc:['Hotel']).map(i=>i+' included')};
+ if(editId){const ex=store.get('campaigns',[]),k=ex.findIndex(c=>c.id===editId);if(k>=0){Object.assign(ex[k],f);store.set('campaigns',ex)}else{const ed=store.get('edits',{});ed[editId]=f;store.set('edits',ed)}toast('Campaign updated')}
+ else{const ex=store.get('campaigns',[]);ex.push({id:Date.now(),provider:u.company,tag:'',rating:4.5,reviews:0,...f});store.set('campaigns',ex);toast('Campaign published! 🎉')}
+ nav('camp');return false}
+</script></body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Providers · Tripora</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="nav"></div>
+<header class="hero" style="--hero-img:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=60')"><div class="hero-inner" style="padding-bottom:70px">
+<h1>Your campaigns.<br>In front of every traveler.</h1><p>Stop relying on Instagram posts. List your travel offers once and let travelers compare and contact you directly.</p>
+<p style="margin-top:22px"><a class="btn btn-teal" href="login.html">Provider log in</a> <a class="btn btn-ghost" style="background:#fff;margin-left:8px" href="login.html?reg=1">Register your company</a></p></div></header>
+<section class="section"><div class="section-head"><h2>Why list on Tripora</h2></div>
+<div class="cards-grid"><div class="panel"><h3>📣 More reach</h3><p style="color:var(--muted)">Travelers searching by destination and budget find your offer without scrolling social media.</p></div>
+<div class="panel"><h3>🧾 Easy management</h3><p style="color:var(--muted)">Add, edit or delete campaigns and update prices in seconds from your own portal.</p></div>
+<div class="panel"><h3>📥 Direct bookings</h3><p style="color:var(--muted)">Receive booking requests and confirm them from your dashboard.</p></div></div></section>
+<section class="section" style="padding-top:0"><div class="section-head"><h2>Providers on Tripora</h2></div><div id="pl" style="display:flex;flex-wrap:wrap;gap:10px"></div></section>
+<div id="footer"></div><script src="js/data.js"></script><script>
+renderNav();renderFooter();
+pl.innerHTML=PROVIDERS.map(p=>`<span class="tag best" style="position:static;padding:8px 14px">${p.company}</span>`).join('');
+</script></body></html>
