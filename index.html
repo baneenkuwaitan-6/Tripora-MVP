@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tripora MVP · Choose Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --navy2: #12294d;
+      --teal: #2dd4bf;
+      --teal-d: #14b8a6;
+      --gold: #f59e0b;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(11, 31, 58, 0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .top {
+      background: linear-gradient(120deg, var(--navy), var(--navy2));
+      color: #fff;
+      padding: 32px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+    .pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--teal), #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 15px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+    .top h1 { font-size: 1.85rem; line-height: 1.2; margin-bottom: 8px; }
+    .top p { color: #cbd5e1; font-size: 0.98rem; max-width: 580px; }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 28px 32px 32px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background: #fff;
+    }
+    .card h2 { font-size: 1.15rem; color: var(--navy); margin-bottom: 6px; }
+    .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-teal { background: var(--teal); color: var(--navy); }
+    .btn-teal:hover { background: var(--teal-d); color: #fff; }
+    .btn-dark { background: var(--navy); color: #fff; }
+    .btn-dark:hover { background: var(--navy2); }
+    @media (max-width: 640px) {
+      .cards { grid-template-columns: 1fr; padding: 20px; }
+      .top { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="top">
+      <div class="brand"><span class="pin">✈</span> Tripora</div><br />
+      <span class="badge">IT7012 MVP Prototype</span>
+      <h1>Discover. Compare. Travel.</h1>
+      <p>Select the Travelers experience to search and compare travel campaigns side by side, or open the Providers portal to manage offers.</p>
+    </section>
+    <section class="cards">
+      <div class="card">
+        <div>
+          <h2>Travelers View</h2>
+          <p>Search destinations and budgets, filter campaigns, compare packages side by side, and save favourites.</p>
+        </div>
+        <a class="btn btn-teal" href="./Tripora_Travelers/index.html">Open Travelers MVP →</a>
+      </div>
+      <div class="card">
+        <div>
+          <h2>Providers Portal</h2>
+          <p>Sign in and view or add travel agency campaigns and package listings in the provider workspace.</p>
+        </div>
+        <a class="btn btn-dark" href="./Tripora_Providers/index.html">Open Providers Portal →</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
