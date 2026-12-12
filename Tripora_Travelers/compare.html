@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare · Tripora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
+</head><body>
+<div id="nav"></div>
+<header class="page-head"><div class="page-head-inner">
+  <div><h1>Compare campaigns</h1><div class="crumb">Tripora · See how different packages stack up</div></div>
+  <a class="chip" href="explore.html">← Back to results</a>
+</div></header>
+
+<div class="compare-wrap">
+  <div class="compare-pick" id="pickers"></div>
+  <div id="table-holder"></div>
+</div>
+
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+renderNav('compare'); renderFooter();
+const all = getCampaigns();
+const pre = (new URLSearchParams(location.search).get('ids')||'').split(',').filter(Boolean).map(Number).filter(id=>getCampaign(id));
+let sel = [...new Set(pre)]; if(!sel.length) sel=[all[0].id];
+const base = getCampaign(sel[0]);
+const pool = all.filter(c=>!sel.includes(c.id)).sort((a,b)=>(b.dest===base.dest)-(a.dest===base.dest)||a.price-b.price);
+pool.forEach(c=>{ if(sel.length<4 && !sel.some(id=>getCampaign(id).provider===c.provider)) sel.push(c.id); });
+pool.forEach(c=>{ if(sel.length<4 && !sel.includes(c.id)) sel.push(c.id); });
+function pickers(){
+  document.getElementById('pickers').innerHTML = sel.map((id,i)=>`
+    <div style="display:flex;gap:6px;align-items:center"><select onchange="sel[${i}]=+this.value; renderTable()">
+      ${all.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.name)} — ${esc(c.provider)}</option>`).join('')}
+    </select>${sel.length>2?`<button class="btn btn-ghost btn-sm" title="Remove" onclick="sel.splice(${i},1);renderTable()">✕</button>`:''}</div>`).join('')
+    + (sel.length<6?`<button class="btn btn-teal btn-sm" onclick="addOne()">＋ Add campaign (${sel.length}/6)</button>`:'');
+}
+function addOne(){ const n = all.find(c=>!sel.includes(c.id)); if(n){ sel.push(n.id); renderTable(); } }
+function row(label, fn, fmt, mode){
+  const vals = sel.map(id => fn(getCampaign(id)));
+  const best = mode ? (mode==='min'?Math.min(...vals):Math.max(...vals)) : null;
+  const diff = new Set(vals).size > 1;
+  return `<tr><td>${label}</td>${vals.map(v=>`<td>${fmt(v)}${best!==null && diff && v===best ? ' <span class="win">Best</span>' : ''}</td>`).join('')}</tr>`;
+}
+function renderTable(){
+  pickers();
+  const cs = sel.map(getCampaign), low = Math.min(...cs.map(c=>c.price));
+  document.getElementById('table-holder').innerHTML = `<div style="overflow-x:auto"><table class="compare-table" style="min-width:${180+cs.length*190}px">
+    <tr><th style="width:180px"></th>${cs.map(c=>`<th><img src="${c.img}" alt=""><div style="margin-top:6px">${esc(c.name)}</div><div style="font-weight:400;font-size:.75rem;color:#94a3b8">${esc(c.provider)}</div></th>`).join('')}</tr>
+    ${row('Price', c=>c.price, v=>`<b style="font-size:1.1rem">BHD ${v}</b>`, 'min')}
+    ${row('Destination', c=>c.dest, v=>v)}
+    ${row('Rating', c=>c.rating, v=>`★ ${v}`, 'max')}
+    ${row('Duration', c=>c.days, v=>v+' days / '+(v-1)+' nights')}
+    ${row('Hotel stars', c=>c.stars, v=>'⭐'.repeat(v), 'max')}
+    ${['Flight','Hotel','Breakfast','Transfer','Tours'].map(k =>
+      row(k+' included', c=>c.incl.includes(k), v=>v?'<span class="yes">✓</span>':'<span class="no">—</span>')).join('')}
+    <tr><td></td>${cs.map(c=>`<td><a class="btn btn-dark btn-sm" href="campaign.html?id=${c.id}">View details</a></td>`).join('')}</tr>
+  </table></div>
+  <p style="margin-top:14px;font-size:.85rem;color:var(--muted)">💡 Tip: <b>${esc(cs.find(c=>c.price===low).provider)}</b> is BHD ${Math.max(...cs.map(c=>c.price))-low} cheaper than the most expensive option.</p>`;
+}
+renderTable();
+</script>
+</body></html>

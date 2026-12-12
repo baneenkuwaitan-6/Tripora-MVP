@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Trips · Tripora</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="nav"></div>
+<header class="page-head"><div class="page-head-inner"><div><h1>My Trips</h1><div class="crumb">Tripora · Track your booking requests</div></div><a class="chip" href="explore.html">Find more trips →</a></div></header>
+<div class="compare-wrap" id="list"></div>
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+const u=currentUser();
+const MSG={Pending:['⏳ Waiting for the provider to confirm','pending'],Confirmed:['✓ Confirmed. The provider will contact you with the next steps.','active'],Declined:['✕ The provider could not accept this request. Try another offer.','declined']};
+function draw(){
+  const all=store.get('bookings',[]);
+  const mine=all.map((b,i)=>({...b,i,c:getCampaign(b.campaignId)})).filter(b=>b.c&&b.email===u.email).reverse();
+  document.getElementById('list').innerHTML=mine.map(b=>`<div class="panel" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+    <img src="${b.c.img}" alt="" style="width:120px;height:80px;object-fit:cover;border-radius:10px">
+    <div style="flex:1;min-width:200px"><b>${esc(b.c.name)}</b>${b.unseen?' <span class="tag hot" style="position:static">New update</span>':''}<div style="color:var(--muted);font-size:.85rem">By ${esc(b.c.provider)} · ${esc(b.c.dest)} · ${b.c.days} days · BHD ${b.c.price} · requested ${b.date}</div>
+    <div style="margin-top:6px"><span class="status ${MSG[b.status][1]}" ${b.status==='Declined'?'style="background:#fee2e2;color:#b91c1c"':''}>${b.status}</span> <span style="font-size:.85rem">${MSG[b.status][0]}</span></div></div>
+    <div style="display:flex;gap:8px"><a class="btn btn-dark btn-sm" href="campaign.html?id=${b.c.id}">View</a>${b.status!=='Confirmed'?`<button class="btn btn-ghost btn-sm" onclick="cancel(${b.i})">Cancel request</button>`:''}</div></div>`).join('')
+   ||'<div class="panel" style="text-align:center;padding:40px"><h3>No bookings yet</h3><p style="color:var(--muted);margin:8px 0 16px">Book a campaign and track its status here.</p><a class="btn btn-dark" href="explore.html">Explore campaigns</a></div>';
+  all.forEach(b=>{if(b.email===u.email)b.unseen=false});setTimeout(()=>{store.set('bookings',all);renderNav('trips')},1500);
+}
+function cancel(i){const a=store.get('bookings',[]);a.splice(i,1);store.set('bookings',a);toast('Request cancelled');draw()}
+renderNav('trips');renderFooter();
+if(!u||u.type==='provider'){document.getElementById('list').innerHTML='<div class="panel" style="text-align:center;padding:40px"><h3>Please log in</h3><p style="color:var(--muted);margin:8px 0 16px">Log in as a traveler to see your trips.</p><a class="btn btn-dark" href="login.html">Log in</a></div>'}else draw();
+</script></body></html>

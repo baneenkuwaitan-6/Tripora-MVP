@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign · Tripora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
+</head><body>
+<div id="nav"></div>
+<div class="page-head"><div class="page-head-inner">
+  <div><h1 id="c-name">Campaign</h1><div class="crumb" id="c-crumb"></div></div>
+  <div style="display:flex;gap:10px"><a class="chip" href="explore.html">← Back to results</a><button class="chip" onclick="history.back()">← Go back</button></div>
+</div></header>
+
+<div class="detail-wrap">
+  <div>
+    <div class="gallery-main"><img id="g-main" src="" alt=""></div>
+    <div class="gallery-thumbs" id="g-thumbs"></div>
+    <div class="tabs" style="margin-top:24px">
+      <button class="active" onclick="showTab(0,this)">Overview</button>
+      <button onclick="showTab(1,this)">Itinerary</button>
+      <button onclick="showTab(2,this)">Reviews</button>
+    </div>
+    <div class="tab-pane active" id="tp0"></div>
+    <div class="tab-pane" id="tp1"></div>
+    <div class="tab-pane" id="tp2"></div>
+  </div>
+  <aside class="info-price" id="info-box"></aside>
+</div>
+
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+renderNav('explore'); renderFooter();
+const id = +(new URLSearchParams(location.search).get('id') || 1);
+const c = getCampaign(id) || getCampaigns()[0];
+
+document.getElementById('c-name').textContent = c.name;
+document.getElementById('c-crumb').textContent = `Tripora · ${c.dest} · by ${c.provider}`;
+document.getElementById('g-main').src = c.gallery[0];
+document.getElementById('g-thumbs').innerHTML = c.gallery.map((g,i)=>
+  `<img src="${g}" class="${i===0?'active':''}" onclick="swapImg(this,'${g}')">`).join('');
+
+const favs = store.get('favs', []);
+const _u = currentUser();
+const myBk = _u ? store.get('bookings', []).find(b => b.campaignId === c.id && b.email === _u.email && b.status !== 'Declined') : null;
+const booked = !!myBk;
+document.getElementById('info-box').innerHTML = `
+  ${tagHTML(c)}
+  <h2 style="margin-top:8px">${esc(c.name)}</h2>
+  <div class="prov" style="font-size:.85rem;color:var(--muted);margin:4px 0 8px">By ${esc(c.provider)} · ${'⭐'.repeat(c.stars)}</div>
+  ${starsHTML(c.rating, c.reviews)}
+  <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+  <span class="big">BHD ${c.price}</span><s>BHD ${c.old}</s>
+  <div style="color:#059669;font-weight:700;font-size:.85rem;margin-bottom:14px">You save BHD ${c.old - c.price}</div>
+  <div style="font-size:.85rem;color:var(--muted);margin-bottom:16px">⏱ ${c.days} Days / ${c.nights} Nights</div>
+  ${inclHTML(c.incl)}
+  <button class="btn btn-dark btn-block" style="margin-top:16px" ${booked?'disabled':''} onclick="bookNow()">${booked?(myBk.status==='Confirmed'?'✓ Booking confirmed':'⏳ Booking requested'):'Book now'}</button>
+  ${booked?`<a class="btn btn-ghost btn-block" style="margin-top:10px" href="my-trips.html">View in My Trips</a>`:''}
+  <a class="btn btn-ghost btn-block" style="margin-top:10px" href="compare.html?ids=${c.id}">⚖ Compare with others</a>
+  <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="toggleFav2()">${favs.includes(c.id)?'♥ Saved':'♡ Save to favourites'}</button>
+  <div style="margin-top:18px;background:#f8fafc;border-radius:10px;padding:14px;font-size:.85rem;color:var(--muted)">
+    <b style="color:var(--navy)">Need help?</b><br>Questions about this campaign? Our support team is here to help.<br><br>
+    <button class="btn btn-dark btn-sm" onclick="toast('A support agent will contact you shortly 💬')">💬 Chat with us</button>
+  </div>`;
+
+document.getElementById('tp0').innerHTML = `<p>${esc(c.desc)}</p><ul class="highlights" style="margin-top:10px">${c.highlights.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`;
+document.getElementById('tp1').innerHTML = Array.from({length:c.days},(_,i)=>
+  `<div class="review"><b>Day ${i+1}${i===0?' — Arrival & welcome':i===c.days-1?' — Departure':''}</b><p style="font-size:.88rem;color:var(--muted)">${i===0?'Arrival, hotel check-in and evening at leisure.':i===c.days-1?'Breakfast, checkout and transfers to the airport.':'Guided sightseeing, meals as per package and free time to explore.'}</p></div>`).join('');
+document.getElementById('tp2').innerHTML = [
+  ['Sarah A.','Amazing value for money, everything was organized perfectly.',5],
+  ['Khalid R.','Smooth booking and great hotel. Will book through Tripora again.',5],
+  ['Fatima H.','Good overall — wish the tour started a bit later in the morning.',4]
+].map(r=>`<div class="review"><b>${r[0]}</b><div class="stars">${'★'.repeat(r[2])}${'☆'.repeat(5-r[2])}</div><p style="font-size:.9rem">${r[1]}</p></div>`).join('');
+
+function swapImg(el, src){
+  document.getElementById('g-main').src = src;
+  document.querySelectorAll('.gallery-thumbs img').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+function showTab(i, btn){
+  document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('active', i===j));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function bookNow(){
+  const u = currentUser();
+  if(!u || u.type==='provider'){ toast('Please log in as a traveler to book'); setTimeout(()=>location.href='login.html',900); return; }
+  const bookings = store.get('bookings', []);
+  bookings.push({id:Date.now(), campaignId:c.id, customer:u.name, email:u.email, date:new Date().toISOString().slice(0,10), status:'Pending'});
+  store.set('bookings', bookings);
+  toast('Booking request sent to ' + c.provider + ' ✓');
+  setTimeout(()=>location.href='my-trips.html', 900);
+}
+function toggleFav2(){
+  let favs = store.get('favs', []);
+  favs = favs.includes(c.id) ? favs.filter(x=>x!==c.id) : [...favs, c.id];
+  store.set('favs', favs);
+  toast(favs.includes(c.id) ? 'Saved to favourites ♥' : 'Removed from favourites');
+  setTimeout(()=>location.reload(), 700);
+}
+</script>
+</body></html>

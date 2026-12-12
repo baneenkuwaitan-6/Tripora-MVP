@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up · Tripora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
+</head><body>
+<div id="nav"></div>
+<div class="auth-page">
+  <div class="auth-side">
+    <h2>Join Tripora ✈</h2>
+    <p>Create a free account to compare travel campaigns in one place — or register your travel company and reach thousands of travelers.</p>
+  </div>
+  <div class="auth-form"><div class="auth-card">
+    <h1>Create account</h1><p>It takes less than a minute</p>
+    <form onsubmit="return doSignup(event)">
+                  <div class="field"><label>Full name</label><input id="s-name" required placeholder="Your name"></div>
+      <div class="field"><label>Email</label><input id="s-email" type="email" required placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input id="s-pass" type="password" minlength="6" required placeholder="Min. 6 characters"></div>
+      <button class="btn btn-teal btn-block">Sign up</button>
+    </form>
+    <div class="auth-swap">Travel company? <a href="#" data-prov="login.html?reg=1">Register as a provider</a><br>Already have an account? <a href="login.html">Log in</a></div>
+  </div></div>
+</div>
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+renderNav(''); renderFooter();
+function doSignup(e){
+  e.preventDefault();
+  const email = document.getElementById('s-email').value.trim().toLowerCase();
+  const users = store.get('users', []);
+  if(allUsers().some(u=>u.email.toLowerCase()===email)){ toast('This email is already registered'); return false; }
+  const type = 'traveler';
+  const user = {name: document.getElementById('s-name').value.trim(), email,
+    pass: document.getElementById('s-pass').value, type};
+    users.push(user); store.set('users', users); store.set(SESSION_KEY, user);
+  toast('Account created — welcome to Tripora 🎉');
+  setTimeout(()=> location.href = 'index.html', 800);
+  return false;
+}
+</script>
+</body></html>

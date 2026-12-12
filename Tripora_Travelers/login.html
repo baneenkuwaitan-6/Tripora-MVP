@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Tripora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
+</head><body>
+<div id="nav"></div>
+<div class="auth-page">
+  <div class="auth-side">
+    <h2>Welcome back to Tripora ✈</h2>
+    <p>Log in to save campaigns, compare packages, and manage your bookings — or run your travel business from the provider dashboard.</p>
+  </div>
+  <div class="auth-form"><div class="auth-card">
+    <h1>Log in</h1><p>Enter your details to continue</p>
+    <form onsubmit="return doLogin(event)">
+      <div class="field"><label>Email</label><input id="l-email" type="email" required placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input id="l-pass" type="password" required placeholder="••••••••"></div>
+      <button class="btn btn-dark btn-block">Log in</button>
+    </form>
+    <div class="auth-swap">Travel company? <a href="#" data-prov="login.html">Provider login</a><br>New to Tripora? <a href="signup.html">Create an account</a></div>
+  </div></div>
+</div>
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+renderNav(''); renderFooter();
+function doLogin(e){
+  e.preventDefault();
+  const email = document.getElementById('l-email').value.trim().toLowerCase();
+  const pass = document.getElementById('l-pass').value;
+  const all = allUsers();
+  const found = all.find(u => u.email.toLowerCase()===email && u.pass===pass);
+  if(!found){ toast('Invalid email or password'); return false; }
+  if(found.type==='provider'){ toast('Travel companies: use the provider login'); setTimeout(()=>location.href=PROVIDER_SITE+'login.html',900); return false; }
+  store.set(SESSION_KEY, found);
+  toast('Welcome back, ' + found.name.split(' ')[0] + ' 👋');
+  setTimeout(()=> location.href = 'index.html', 700);
+  return false;
+}
+</script>
+</body></html>

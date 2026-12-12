@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Tripora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>">
+</head><body>
+<div id="nav"></div>
+<header class="hero" style="--hero-img:url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1600&q=60')">
+  <div class="hero-inner">
+    <h1>Discover.<br>Compare. Travel.</h1>
+    <p>Find the best travel campaigns from top providers — flights, hotels and packages, all in one place.</p>
+    <form class="search-card" onsubmit="return goSearch(event)">
+      <div class="search-field"><label>Where to?</label><input id="s-q" list="dests" placeholder="e.g. Turkey, Dubai, Thailand"></div>
+      <div class="search-field"><label>When?</label><input id="s-when" type="text" onfocus="this.type='date'" placeholder="Select date"></div>
+      <div class="search-field"><label>Travelers</label><select id="s-tr"><option>1 adult</option><option selected>2 adults</option><option>2 adults, 1 child</option><option>4+ travelers</option></select></div>
+      <div class="search-field"><label>Budget (BHD)</label><input id="s-budget" type="number" min="100" max="1000" placeholder="e.g. 300"></div>
+      <button class="search-go">Search</button>
+    </form>
+    <datalist id="dests"><option>Russia</option><option>Turkey</option><option>Thailand</option><option>Vietnam</option><option>Maldives</option><option>Paris</option><option>Georgia</option><option>China</option><option>Italy</option><option>Qatar</option><option>Dubai</option></datalist>
+  </div>
+</header>
+
+<div class="strip"><div class="strip-inner">
+  <div class="strip-item"><span class="ico">⚖</span><div><b>Compare Prices</b><span>See every deal side by side</span></div></div>
+  <div class="strip-item"><span class="ico">🛡</span><div><b>Verified Providers</b><span>Trusted travel companies</span></div></div>
+  <div class="strip-item"><span class="ico">🧳</span><div><b>All in One Place</b><span>Flights, hotels & packages</span></div></div>
+  <div class="strip-item"><span class="ico">♡</span><div><b>Save Favourites</b><span>Plan your next trip</span></div></div>
+</div></div>
+
+<section class="section">
+  <div class="section-head"><h2>Popular Destinations</h2><a href="explore.html">View all →</a></div>
+  <div class="dest-grid">
+    <a class="dest-card" href="explore.html?q=Turkey"><img src="" data-d="Turkey" alt="Turkey"><span class="dest-arrow">↗</span><div class="overlay"><b>Turkey</b><span class="dp"></span></div></a>
+    <a class="dest-card" href="explore.html?q=Dubai"><img src="" data-d="Dubai" alt="Dubai"><span class="dest-arrow">↗</span><div class="overlay"><b>Dubai</b><span class="dp"></span></div></a>
+    <a class="dest-card" href="explore.html?q=Thailand"><img src="" data-d="Thailand" alt="Thailand"><span class="dest-arrow">↗</span><div class="overlay"><b>Thailand</b><span class="dp"></span></div></a>
+    <a class="dest-card" href="explore.html?q=Maldives"><img src="" data-d="Maldives" alt="Maldives"><span class="dest-arrow">↗</span><div class="overlay"><b>Maldives</b><span class="dp"></span></div></a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="section-head"><h2>Featured Campaigns</h2><a href="explore.html">View all →</a></div>
+  <div class="cards-grid" id="featured"></div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="cta-band">
+    <div><h3>Travel companies, showcase your campaigns</h3><p>Reach more travelers and grow your business with Tripora.</p></div>
+    <a class="btn btn-teal" href="#" data-prov="index.html">Join as a Provider</a>
+  </div>
+</section>
+
+<div id="footer"></div>
+<script src="js/data.js"></script>
+<script>
+renderNav('home'); renderFooter();
+document.getElementById('featured').innerHTML = getCampaigns().slice(0,4).map(cardHTML).join('');
+function goSearch(e){
+  e.preventDefault();
+  const p = new URLSearchParams();
+  const q = document.getElementById('s-q').value.trim();
+  const b = document.getElementById('s-budget').value;
+  const w = document.getElementById('s-when').value;
+  if(q) p.set('q', q);
+  if(b) p.set('max', b);
+  if(w) p.set('when', w);
+  location.href = 'explore.html?' + p.toString();
+}
+
+document.getElementById('dest-more')||0;
+document.querySelectorAll('.dest-card').forEach(c=>{const d=c.querySelector('img').dataset.d;c.querySelector('img').src=DEST[d].img.replace('w=900','w=600');const m=Math.min(...getCampaigns().filter(x=>x.dest===d).map(x=>x.price));c.querySelector('.dp').textContent=isFinite(m)?'From BHD '+m:'Coming soon'});
+</script>
+</body></html>
